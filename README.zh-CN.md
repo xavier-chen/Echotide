@@ -12,9 +12,9 @@
 
 ## 下载 0.2.0
 
-[Windows x64 便携包](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-windows-x86_64.zip) · [Linux x86-64 便携包](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-linux-x86_64.tar.gz) · [macOS 构建脚本](https://github.com/xavier-chen/Echotide/blob/v0.2.0/scripts/build-macos.sh) · [SHA-256 校验值](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-SHA256SUMS)
+[Windows x64 便携包](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-windows-x86_64.zip) · [Linux x86-64 便携包](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-linux-x86_64.tar.gz) · [Mac · Apple Silicon](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-macos-arm64.zip) · [Mac · Intel](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-macos-x86_64.zip) · [SHA-256 校验值](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-SHA256SUMS)
 
-Windows 版由 Linux 交叉编译，尚未在 Windows 上实测。macOS 需要在 Mac 上从源码构建。两个便携包均含普通话模型。
+四个安装包均含普通话离线模型。Windows 版由 Linux 交叉编译，尚未在 Windows 上实测。两个 macOS 版本由 [GitHub Actions](https://github.com/xavier-chen/Echotide/actions/runs/51007688128) 在对应架构上构建。点开苹果菜单 →「关于本机」，看到 Apple M 系列芯片请选择 Apple Silicon，看到 Intel 处理器请选择 Intel。
 
 ![听澜工作台](docs/workbench.png)
 
@@ -27,10 +27,10 @@ Windows 版由 Linux 交叉编译，尚未在 Windows 上实测。macOS 需要�
 | 平台 | 启动与授权 |
 | --- | --- |
 | Windows x64 | 双击 `echotide.exe` 并允许麦克风访问。离线语音库可能需要 [Visual C++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。便携包未经代码签名。 |
-| macOS 13+ | 在 Mac 上运行 `bash scripts/build-macos.sh`，解压产物后打开 Echotide.app。听写需要麦克风权限，系统输入需要辅助功能权限，截屏时另需屏幕录制权限。脚本使用本地临时签名，未公证。 |
+| macOS 13.4+ | 解压后将 `Echotide.app` 拖到「应用程序」。两个版本均使用临时签名，未经 Apple 公证，系统可能阻止首次打开。听写需要麦克风权限，系统输入需要辅助功能权限，截屏时另需屏幕录制权限。 |
 | Linux x86-64 | 运行 `./echotide`。需要 X11 或 XWayland、Fontconfig、中文字体、XKB、ALSA 及会话 D-Bus。托盘使用 StatusNotifierItem。Wayland 用户请先阅读下方的授权步骤。 |
 
-**听写到光标**　把光标放在其他应用的输入框里，按听写快捷键或选托盘菜单「听写到光标」。托盘图标出现红点时说话，再按一次结束，也可以停顿约 0.9 秒自动结束。每次最长 20 秒。听写模式下，说「复制」只输入文字，不调用插件或发送快捷键。点击工作台麦克风时，结果留在面板，可校对、复制或预览输入。
+**听写到光标**　把光标放在其他应用的输入框里，按听写快捷键（Mac 为 ⌘ + Shift + Space）或选托盘菜单「听写到光标」。托盘图标出现红点时说话，再按一次结束，也可以停顿约 0.9 秒自动结束。每次最长 20 秒。听写模式下，说「复制」只输入文字，不调用插件或发送快捷键。点击工作台麦克风时，结果留在面板，可校对、复制或预览输入。
 
 **语音指令**　按指令快捷键，试说「全选」「鼠标向右移动一百像素」「单击」「双击」「右击」「向下滚动」「页内查找 听澜」。核对预览后确认。面板隐藏后，键盘输入会发送到前台应用。相对移动、指针点击和滚动会留出 3 秒，方便把鼠标放在目标位置。请避免在密码、付款、终端等敏感界面试用。回车可能直接提交内容。
 

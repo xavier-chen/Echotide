@@ -19,7 +19,7 @@ cargo test --release --locked -p echotide-voice --no-default-features
 - **插件**　通过模拟文件选择器导入「会议主题」脚本，验证默认关闭、启用和重新加载。输入「会议 项目例会」得到「【会议】项目例会」文字动作。单元测试另行验证同名拒绝、脚本语法错误和内容被替换时停用。
 - **Wayland**　在独立 D-Bus 会话中模拟 GlobalShortcuts 和 RemoteDesktop，验证会话创建、按键绑定、键盘与指针授权、激活事件、粘贴组合键、鼠标相对移动和关闭会话。没有使用真实合成器授权，原生应用的焦点与剪贴板桥接仍需真机验证。
 - **Windows x64**　交叉编译生成 PE32+ 主程序及语音程序，检查资源与 DLL 导入。未在 Windows 上运行，便携包未经签名。
-- **macOS**　通过 Apple Silicon 目标的 `cargo check --release --workspace --locked --target aarch64-apple-darwin` 和打包脚本语法检查。当前机器没有 macOS SDK 与签名工具，未运行 Mac 图形程序或构建 .app，Intel 目标也未实测。
+- **macOS**　在 [GitHub Actions](https://github.com/xavier-chen/Echotide/actions/runs/51007688128) 的 Apple Silicon 和 Intel 构建机上分别从 `v0.2.0` 编译并执行工作区测试。解压 ZIP 后检查架构、应用清单和临时签名，运行 `echotide --help` 与 `echotide plan "scroll down"`，并向 `echotide-voice --pcm --stream` 传入一秒静音，验证离线推理库和模型可加载。应用清单的最低系统版本为 13.0，随附的 ONNX Runtime 动态库要求 13.4，因此完整安装包按 macOS 13.4+ 发布。未进行交互式图形界面、麦克风、辅助功能授权或真实屏幕录制测试。两个应用包均未经 Apple 公证。
 
 未使用真实麦克风、付费转写服务或远程视觉模型。上述验证不衡量识别准确率或外部服务可用性。
 

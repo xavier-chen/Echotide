@@ -24,19 +24,22 @@ The app interface is in Simplified Chinese. The [film](https://xavier-chen.githu
 | --- | --- | --- |
 | Windows x64 | [Portable ZIP](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-windows-x86_64.zip) | Unsigned cross-build. Allow microphone access. Offline mode may require the [Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). |
 | Linux x86-64 | [Portable tar.gz](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-linux-x86_64.tar.gz) | Requires X11 or XWayland, ALSA, XKB, Fontconfig, CJK fonts and session D-Bus. See [Wayland](#wayland). |
-| macOS 13+ | [Build from source](#build-from-source) | On a Mac, grant Microphone and Accessibility permissions. Screen capture requires Screen Recording permission. |
+| macOS 13.4+ · Apple Silicon | [arm64 ZIP](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-macos-arm64.zip) | Choose this for a Mac with an Apple M-series chip. |
+| macOS 13.4+ · Intel | [x86_64 ZIP](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-macos-x86_64.zip) | Choose this for a Mac with an Intel processor. |
 
 [Release notes](https://github.com/xavier-chen/Echotide/releases/tag/v0.2.0) · [SHA-256 checksums](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-SHA256SUMS) · [Source archive](https://github.com/xavier-chen/Echotide/releases/download/v0.2.0/Echotide-0.2.0-source.zip)
 
-Linux desktop input was tested under virtual X11. Wayland portals were simulated. The Windows build was cross-compiled and the Apple Silicon target was type-checked. Windows and macOS have not been run on native hardware. [Full verification record in Chinese](docs/verification.md).
+**On macOS**, choose Apple menu → About This Mac to identify your chip. Unzip the matching package and move **Echotide.app** to Applications. Both builds use ad hoc signatures and have not been notarized by Apple. macOS may block first launch. Grant Microphone access for dictation, Accessibility for desktop input and Screen Recording only if you use the screen assistant.
+
+[GitHub Actions](https://github.com/xavier-chen/Echotide/actions/runs/51007688128) built and tested the Mac packages on their respective architectures. The checks cover command previews and offline model loading. Microphone capture and desktop input on a Mac have not been tested interactively. Linux desktop input was tested under virtual X11, Wayland portals were simulated, and the Windows build was cross-compiled. [Verification details in Chinese](docs/verification.md).
 
 ## First dictation
 
-1. Extract the entire archive. Run `echotide.exe` on Windows or `./echotide` on Linux. Keep the voice helper and models beside the app.
-2. Open a blank note and place the cursor in it. Press **Ctrl + Alt + Space** on Windows or X11. Say **明天下午三点开会**.
+1. Extract the entire archive. Open **Echotide.app** on macOS. On Windows run `echotide.exe` and on Linux run `./echotide`, keeping the voice helper and models beside the executable.
+2. Open a blank note and place the cursor in it. Press **Ctrl + Alt + Space** on Windows or X11, or **⌘ + Shift + Space** on macOS. Say **明天下午三点开会**.
 3. Pause briefly or press the shortcut again. Echotide inserts the transcript at the cursor. To review the text first, record with the microphone in the workbench instead.
 
-For a command, press **Ctrl + Alt + K**, say **向下滚动** (“scroll down”), and check the preview. Confirm to scroll or cancel to discard it. In dictation mode, the same words are inserted as text.
+For a command, press **Ctrl + Alt + K** (**⌘ + Shift + K** on macOS), say **向下滚动** (“scroll down”), and check the preview. Confirm to scroll or cancel to discard it. In dictation mode, the same words are inserted as text.
 
 <p align="center"><img src="docs/workbench.png" width="760" alt="Echotide workbench with microphone, transcript editor and dictation shortcuts"></p>
 

@@ -102,7 +102,7 @@ jobs:
           test "$(plutil -extract CFBundleShortVersionString raw "$plist")" = "${TAG#v}"
           codesign --verify --deep --strict --verbose=2 "$app"
           for file in echotide echotide-voice libonnxruntime.dylib; do
-            lipo -verify_arch "$ARCH" "$bin/$file"
+            lipo "$bin/$file" -verify_arch "$ARCH"
             file "$bin/$file"
             codesign --verify --strict "$bin/$file"
           done

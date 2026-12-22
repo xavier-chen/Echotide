@@ -1,0 +1,57 @@
+[workspace]
+members = ["core", "voice"]
+resolver = "2"
+
+[workspace.package]
+edition = "2024"
+version = "0.2.0"
+rust-version = "1.95"
+
+[package]
+name = "echotide"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+echotide-core = { path = "core" }
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "renderer-software", "backend-winit-x11"] }
+global-hotkey = "0.7"
+i-slint-backend-winit = { version = "=1.19.1", features = ["renderer-software","x11"] }
+anyhow = "1"
+image = { version = "0.25", default-features = false, features = ["png","jpeg"] }
+enigo = { version = "=0.3.0", default-features = false, features = ["x11rb"] }
+serde_json = "1"
+open = "5"
+directories = "6"
+sha2 = "0.10"
+
+[target.'cfg(target_os="linux")'.dependencies]
+zbus = "5.19"
+async-io = "2"
+futures-lite = "2"
+url = "2"
+ksni = { version = "0.3.9", features = ["blocking"] }
+arboard = {version="3",default-features=false}
+x11rb = {version="0.13",features=["randr"]}
+
+[target.'cfg(any(target_os="macos",target_os="windows"))'.dependencies]
+tray-icon = "0.21"
+
+[target.'cfg(target_os="windows")'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Graphics_Gdi","Win32_UI_WindowsAndMessaging","Win32_UI_HiDpi","Win32_Foundation","Win32_UI_Controls_Dialogs"] }
+
+[build-dependencies]
+resvg = {version="0.49", default-features=false}
+slint-build = "=1.19.1"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+opt-level = 2
+strip = true
+
+[target.'cfg(target_os="macos")'.dependencies]
+tempfile = "3"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSWorkspace", "NSRunningApplication", "libc"] }

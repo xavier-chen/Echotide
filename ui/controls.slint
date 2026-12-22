@@ -1,0 +1,54 @@
+export component Label inherits Text {
+    font-size: 14px; color: #242539; vertical-alignment: center;
+}
+export component Hint inherits Label {
+    font-size: 13px; color: #70748a;
+}
+export component Hit inherits TouchArea {
+    mouse-cursor: self.enabled ? pointer : default;
+}
+export component Button inherits Rectangle {
+    in property <string> title;
+    in property <image> glyph;
+    in property <bool> primary;
+    in property <bool> active: true;
+    callback invoke();
+    accessible-role: button; accessible-label: title;
+    accessible-action-default => { if(root.active){root.invoke();} }
+    height: 40px; border-radius: 11px;
+    background: !active ? #e6e6ee : primary ? (touch.pressed ? #4b39bd : touch.has-hover ? #7864ff : #6550e9) : touch.has-hover ? #eeecff : white;
+    border-width: focus.has-focus ? 2px : primary ? 0px : 1px;
+    border-color: focus.has-focus ? #ae9ffb : #e2e3eb;
+    animate background { duration: 120ms; }
+    HorizontalLayout {
+        spacing: 7px; alignment: center;
+        if root.glyph.width > 0: Rectangle {width:17px; Image {width: 17px; height: 17px; source:root.glyph; colorize: txt.color;}}
+        txt := Label {font-weight: 600; color: !root.active ? #86899d : root.primary ? white : #494c62; text: root.title;}
+    }
+    focus := FocusScope {
+        enabled: root.active;
+        key-pressed(e) => {if e.text == Key.Return || e.text == Key.Space { root.invoke(); return accept; }return reject;}
+    }
+    touch := Hit {enabled: root.active; clicked => {root.invoke();}}
+}
+export component Field inherits Rectangle {
+    in-out property <string> value <=> edit.text;
+    in property <string> hint;
+    in property <bool> secret;
+    in property <bool> active: true;
+    callback submit();
+    forward-focus: edit;
+    background: white; border-width: 1px; border-radius: 11px;
+    border-color: edit.has-focus ? #7965ee : #e1e2ec;
+    if edit.text=="": Hint {x:14px; text:root.hint; color:#898d9f; font-size:14px;}
+    edit := TextInput {
+        input-type:root.secret ? password : text;
+        x:14px; width:parent.width - 28px; height:100%; enabled:root.active;
+        color:#222239; font-size:15px; single-line:true; vertical-alignment:center;
+        selection-background-color:#d9d3fe; selection-foreground-color:#1b144b;
+        accepted => {root.submit();}
+    }
+}
+export component Card inherits Rectangle {
+    border-color:#e4e5ef; background:white; border-width:1px; border-radius:16px;
+}

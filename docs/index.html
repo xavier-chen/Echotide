@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echotide · 听澜 — Desktop dictation and voice control</title>
+<meta name="description" content="See how Echotide types at the cursor, previews voice commands and runs plugins. Watch the 45-second English demo.">
+<meta name="theme-color" content="#0c0c1b">
+<meta property="og:title" content="Echotide · Your voice, at the cursor.">
+<meta property="og:description" content="Dictation and voice control from the system tray. Watch the 45-second demo.">
+<meta property="og:image" content="https://xavier-chen.github.io/Echotide/media/Echotide-45s-EN-cover.png">
+<meta property="og:image:alt" content="Echotide logo above a flowing violet and turquoise waveform">
+<meta property="og:url" content="https://xavier-chen.github.io/Echotide/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="media/mark.svg">
+<style>
+  * {box-sizing:border-box}
+  :root {color-scheme:dark;--mint:#8ef5df;--line:#ffffff20;--grey:#b8b9d2}
+  body {margin:0;color:#faf9ff;font:16px/1.55 system-ui,sans-serif;background:radial-gradient(ellipse at 78% 40%,#242348 0%,transparent 54%),#0c0c1b}
+  .wrap {max-width:1480px;min-height:100svh;padding:0 6vw;margin:auto;display:flex;flex-direction:column}
+  a {color:inherit;text-underline-offset:4px;text-decoration:none}
+  a:hover {text-decoration:underline;color:var(--mint)}
+  :focus-visible {outline:3px solid var(--mint);outline-offset:5px}
+  header,nav,.brand,footer,.actions,figcaption {display:flex;align-items:center;gap:24px}
+  header,footer,figcaption {justify-content:space-between}
+  header {padding:28px 0;border-bottom:1px solid var(--line)}
+  nav {font-size:15px}
+  .brand {font-size:22px;letter-spacing:-.05em;font-weight:650;gap:10px}
+  .brand span {font-size:.75em;color:var(--grey);font-weight:400;letter-spacing:.08em}
+  main {display:grid;grid-template-columns:.84fr 1.36fr;align-items:center;gap:5%;padding:clamp(55px,8vh,140px) 0;flex:1}
+  h1 {font-weight:620;letter-spacing:-.065em;line-height:1.04;font-size:clamp(48px,5.07vw,84px);margin:0 0 26px}
+  h1 span {color:var(--mint)}
+  p {color:var(--grey);font-size:clamp(17px,1.36vw,21px);max-width:37ch;margin:0}
+  .actions {margin:36px 0 20px;gap:22px;flex-wrap:wrap;font-size:15px;font-weight:600}
+  .primary {color:#101425;display:inline-flex;gap:10px;align-items:center;background:var(--mint);border-radius:12px;padding:14px 22px}
+  .primary:hover {background:white;color:#101425;text-decoration:none}
+  small,footer,figcaption {color:var(--grey);font-size:14px}
+  figure {margin:0}
+  .player {display:grid;border:1px solid #ffffff2e;border-radius:20px;background:#12132b;overflow:hidden;box-shadow:0 38px 100px -45px #030312}
+  video {display:block;width:100%;aspect-ratio:16/9}
+  .player > * {grid-area:1/1}
+  button {position:relative;align-self:end;justify-self:center;bottom:13%;cursor:pointer;background:#f9f8ff;color:#191841;box-shadow:0 4px 30px #0007;border:0;padding:0;width:clamp(42px,4vw,68px);aspect-ratio:1;border-radius:50%}
+  button:hover {background:var(--mint)}
+  button svg {width:43%;margin-top:5%;margin-left:6%}
+  figcaption {margin-top:15px;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+  figcaption a, footer a {color:#f4f2ff}
+  footer {border-top:1px solid var(--line);padding:24px 0 30px;gap:12px;flex-wrap:wrap}
+  @media(max-width:970px) {
+    .wrap {max-width:790px}
+    header {padding:20px 0}
+    main {display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:32px;padding:40px 0}
+    h1 {font-size:clamp(42px,7vw,58px);margin-bottom:16px}
+    h1 br {display:none} p {max-width:56ch}
+    .actions {margin:24px 0 12px}
+    .player {border-radius:14px}
+    footer,small,figcaption {font-size:13px}
+  }
+  @media(max-width:540px) {
+    .brand span,nav .guide {display:none}
+    h1 br {display:inline} nav {gap:16px;font-size:14px}
+    .brand {font-size:20px}
+    .actions {gap:16px;font-size:14px}
+    .primary {padding:12px 15px}
+    .wrap {padding:0 5%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="media/mark.svg" width="38" height="38" alt="">Echotide <span lang="zh-CN">听澜</span></div>
+    <nav aria-label="Documentation">
+      <a class="guide" href="https://github.com/xavier-chen/Echotide#first-dictation">Quick start</a>
+      <a lang="zh-CN" href="https://github.com/xavier-chen/Echotide/blob/main/README.zh-CN.md">中文指南</a>
+      <a href="https://github.com/xavier-chen/Echotide">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section>
+      <h1>Your voice, <br><span>at the cursor.</span></h1>
+      <p>Dictate into your notes, scroll a page or run a plugin by voice. Echotide stays in the system tray and transcribes Mandarin offline.</p>
+      <div class="actions">
+        <a class="primary" href="https://github.com/xavier-chen/Echotide/releases/latest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download 0.2.0</a>
+        <a href="https://github.com/xavier-chen/Echotide#build-from-source">Build on Mac ↗</a>
+      </div>
+      <small>Portable builds for Windows x64 and Linux x86-64.</small>
+    </section>
+    <figure>
+      <div class="player">
+        <video controls playsinline preload="metadata" poster="media/Echotide-45s-EN-cover.png" aria-label="Echotide product demo in English">
+          <source src="media/Echotide-45s-EN.mp4" type="video/mp4">
+          <track label="English" kind="captions" srclang="en" src="media/Echotide-45s-EN.vtt">
+          <a href="media/Echotide-45s-EN.mp4">Open the video</a>
+        </video>
+        <button type="button" hidden aria-label="Play the 45-second demo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.5Q5 1 7.2 2.3L21 10.6Q23 12 21 13.4L7.2 21.7Q5 23 5 20.5Z"/></svg></button>
+      </div>
+      <figcaption><span>00:45 &nbsp;·&nbsp; English audio and captions</span><a href="media/Echotide-45s-EN.mp4" download>Download MP4 ↓</a></figcaption>
+    </figure>
+  </main>
+  <footer>
+    <span>The demo illustrates the interface in English. The app uses Simplified Chinese.</span>
+    <a href="https://github.com/xavier-chen/Echotide/blob/main/docs/workbench.png">View app screenshot ↗</a>
+  </footer>
+</div>
+<script>
+const video=document.querySelector("video");
+const play=document.querySelector("button");
+const reset=()=>{ video.controls=false; play.hidden=false };
+const start=()=>{play.hidden=true; video.controls=true; video.play().catch(()=>{video.controls=true})};
+play.addEventListener("click",start);
+video.addEventListener("click",()=>{if(!video.controls) start()});
+video.addEventListener("play",()=>{play.hidden=true;video.controls=true});
+video.addEventListener("ended",()=>{video.load();reset()});
+reset();
+</script>
+</body>
+</html>

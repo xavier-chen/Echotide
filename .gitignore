@@ -1,0 +1,13 @@
+/target/
+/dist/
+/models/
+*.onnx
+*.wav
+*.so*
+*.dll
+*.dylib
+__pycache__/
+.env
+.env.*
+.DS_Store
+*.log

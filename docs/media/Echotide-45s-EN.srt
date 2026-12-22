@@ -1,0 +1,48 @@
+1
+00:00:00,560 --> 00:00:03,674
+Meet Echotide. Dictate right where you type.
+
+2
+00:00:04,910 --> 00:00:06,340
+Press the shortcut.
+
+3
+00:00:06,540 --> 00:00:09,495
+“Let’s meet at three to review the new designs.”
+
+4
+00:00:12,870 --> 00:00:15,310
+In command mode, say “scroll down.”
+
+5
+00:00:15,600 --> 00:00:18,025
+Review the action, then confirm it.
+
+6
+00:00:19,940 --> 00:00:22,460
+Transcribe Mandarin on your own device,
+
+7
+00:00:22,840 --> 00:00:25,302
+or connect your preferred speech API.
+
+8
+00:00:26,940 --> 00:00:29,440
+Ask about your screen. When’s the demo?
+
+9
+00:00:29,620 --> 00:00:32,430
+Send one screenshot. Friday at ten.
+
+10
+00:00:33,960 --> 00:00:36,775
+Check a plugin’s permissions and switch it on.
+
+11
+00:00:37,720 --> 00:00:39,946
+Now turn text into all caps.
+
+12
+00:00:40,990 --> 00:00:44,511
+Echotide. For Windows, macOS, and Linux.
+

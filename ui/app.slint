@@ -1,0 +1,259 @@
+import {Label, Hint, Hit, Button, Field, Card} from "controls.slint";
+import {ScrollView, AboutSlint} from "std-widgets.slint";
+
+export struct Addon { name:string, details:string, enabled:bool, example:string }
+export component Studio inherits Window {
+    title: "听澜  ·  Echotide";
+    icon: @image-url("mark.svg"); no-frame: true;
+    background: transparent; width:920px; height:654px;
+    in property <image> waves;
+    in property <image> target;
+    in-out property <int> page;
+    in-out property <string> prompt;
+    in-out property <int> mode;
+    out property <bool> screen:mode==2;
+    in property <bool> input-enabled;
+    in property <bool> bound;
+    in property <bool> requesting;
+    in property <bool> remote;
+    in property <bool> has-key;
+    in property <bool> local-ready;
+    in property <string> control-shortcut;
+    in-out property <bool> api;
+    in-out property <string> speech-base;
+    in-out property <string> speech-model;
+    in-out property <string> speech-key;
+    in property <string> speech-destination;
+    in-out property <string> base;
+    in-out property <string> model;
+    in property <string> destination;
+    in property <string> message;
+    in property <string> details;
+    in property <string> note;
+    in property <string> shortcut;
+    in property <string> status;
+    in property <string> heard;
+    in property <bool> listening;
+    in property <bool> busy;
+    in property <bool> ready;
+    in property <bool> read-only;
+    in property <bool> pending;
+    in property <bool> can-continue;
+    in property <[Addon]> addons;
+    callback command(string);
+    callback toggle(int);
+    forward-focus: keys;
+
+    keys := FocusScope {
+        key-pressed(e) => {
+            if e.text==Key.Escape {root.command("cancel");return accept;}
+            return reject;
+        }
+    }
+
+    Rectangle {
+        x:16px; y:12px; width:888px; height:622px;
+        background:#f7f8fc; border-radius:23px; border-color:#dbddea; border-width:1px;
+        drop-shadow-blur:16px; drop-shadow-color:#10134230; drop-shadow-offset-y:4px;
+        WindowMoveArea {x:0;y:0;width:100%;height:80px;}
+        Image { x:32px; y:23px; width:38px; height:38px; source:@image-url("mark.svg"); }
+        Label {x:79px; y:22px; height:39px; font-size:21px; font-weight:800; text:"听澜";}
+        Label {x:130px; y:24px; height:38px; font-size:18px; font-weight:700; letter-spacing:-0.5px; color:#3a3c54; text:"Echotide";}
+        for tab[i] in [{name:"工作台", icon:@image-url("icons/wave.svg")},{name:"插件",icon:@image-url("icons/grid.svg")},{name:"设置",icon:@image-url("icons/tune.svg")}]: Rectangle {
+            x:296px + 102px*i; y:24px; height:36px; width:99px;
+            border-radius:11px; background:root.page==i ? #eae7ff : hit.has-hover ? #efeff6 : transparent;
+            HorizontalLayout {alignment:center;spacing:8px;
+                Rectangle {width:17px; Image {source:tab.icon; width:17px;height:17px;colorize:title.color;}}
+                title := Label {text:tab.name; font-weight:600; color:root.page==i ? #5940d9 : #666982;}
+            }
+            hit := Hit {clicked=>{if !root.busy {root.page=i; root.command("tab");}}}
+        }
+        Rectangle {
+            x:714px; y:25px; width:61px;height:33px;border-radius:15px;
+            background: root.page==3 ? #eae7ff : about.has-hover ? #e9eaf4 : transparent;
+            Hint {text:"关于";horizontal-alignment:center;width:100%;color:root.page==3 ? #5940d9 : #666982;}
+            about := Hit {enabled:!root.busy;clicked=>{root.page=3; root.command("tab");}}
+        }
+        for ctrl[i] in [{id:"minimize",icon:@image-url("icons/min.svg")},{id:"hide",icon:@image-url("icons/close.svg")}]: Rectangle {
+            x:782px + 39px*i; y:25px; width:33px;height:33px;border-radius:17px;
+            background: win.has-hover ? (i==0 ? #e9eaf4 : #ffe5e9) : transparent;
+            Image {width:19px;height:19px;source:ctrl.icon;colorize:#686c84;}
+            win := Hit {clicked=>{root.command(ctrl.id);}}
+        }
+        if root.page==0: Rectangle {
+            x:32px;y:84px;width:824px;height:484px;
+            Image {y:0;width:100%;height:202px;source:root.waves;}
+            Rectangle {
+                x:33px; y:58px; width:87px;height:87px; border-radius:44px;
+                background:#ffffff17; border-width:1px;border-color:#ffffff3f;
+                Rectangle {
+                    width:71px;height:71px;border-radius:36px;
+                    background: root.listening ? #f78ea7 : mic.has-hover ? #d9d6ff : white;
+                    Image {width:32px;height:32px;source: root.listening ? @image-url("icons/stop.svg") : @image-url("icons/mic.svg");colorize:#5441d2;}
+                }
+                mic := Hit {enabled:!root.busy||root.listening;clicked=>{root.command("voice");}}
+            }
+            Label {x:146px;y:49px;height:26px;color:#c5c6f5;font-weight:600;font-size:12px; letter-spacing:1.2px;
+                text:root.listening ? "正在聆听" : root.remote ? "语音 API  ·  按句转写" : "离线听写  ·  普通话";}
+            Label {x:145px;y:76px;height:45px;width:475px;color:white;font-size:28px;font-weight:700;overflow:elide;
+                text:root.listening ? (root.heard=="" ? "请说话…" : root.heard) : root.mode==0 ? "点击麦克风开始听写" : root.mode==1 ? "说出你想做的操作" : "说出屏幕上的问题";}
+            Label {x:146px;y:130px;height:23px;font-size:13px;color:#d2d1f5;
+                text:root.listening ? "停顿后自动结束，也可以再次点击停止" : root.mode==2 ? "录音后，可检查文字再发送截图" : root.read-only && root.bound ? (root.input-enabled?"快捷键和键鼠已连接，输入时请保持焦点":"已连接快捷键，输入前请在设置授权键鼠") : root.mode==1 ? root.control-shortcut : root.shortcut;}
+            Rectangle {y:224px;width:100%;height:60px;
+                for m[i] in [{title:"听写",icon:@image-url("icons/mic.svg")},{title:"语音指令",icon:@image-url("icons/key.svg")},{title:"屏幕助手",icon:@image-url("icons/monitor.svg")}]: Rectangle {
+                    x:i==0?0px:78px + 106px*(i - 1); y:0;width:i==0?74px:102px;height:38px;
+                    Image{x:0;width:17px;height:17px;source:m.icon;colorize:mode.color;}
+                    mode := Label {x:24px;text:m.title;font-weight:600;color:root.mode==i?#5143d5:#74788e;}
+                    if root.mode==i: Rectangle{x:0;y:35px;height:3px;width:i==0?52px:80px;background:#574de7;border-radius:2px;}
+                    Hit {enabled:!root.busy;clicked=>{root.mode=i;root.command("reset");}}
+                }
+                Hint {x:292px; y:0; height:38px; width:532px;horizontal-alignment:right;overflow:elide;
+                    text:root.screen ? "截图将发送至  " + root.destination : root.mode==1 ? "先预览，再确认执行" : root.remote ? "录音将发送至  " + root.speech-destination : "在这里校对文字，或在其他应用用快捷键直接输入";}
+            }
+            Card {
+                y:274px;width:100%;height:65px;
+                border-color: editor.has-focus ? #9789f6 : #dbdde8;
+                drop-shadow-blur:9px;drop-shadow-color:#34298b09;drop-shadow-offset-y:3px;
+                if root.prompt=="": Hint {x:20px;font-size:15px; color:#8d91a5;
+                    text:root.screen ? "描述目标，例如，帮我找到导出按钮" : root.mode==1?"输入指令，例如，向下滚动":"听写内容会出现在这里，也可以手动输入";}
+                editor := TextInput {
+                    x:20px;width:root.prompt==""?628px:535px;height:100%;text<=>root.prompt; enabled: !root.busy;single-line:true;
+                    color:#25233c;font-size:16px;vertical-alignment:center;
+                    selection-background-color:#e4dfff;selection-foreground-color:#22165a;
+                    accepted=>{if !root.screen { root.command("plan"); }}
+                    edited=>{root.command("edit");}
+                }
+                if root.prompt!="" && !root.busy: Button {x:564px;width:98px;height:45px;title:"复制文字";
+                    invoke=>{editor.select-all();editor.copy();root.command("copied");}}
+                Button {x:673px;width:140px;height:45px;primary:true;title:root.screen?"截屏并发送":root.mode==0?"预览输入":"预览指令";
+                    glyph:root.screen?@image-url("icons/spark.svg"):@image-url("icons/arrow.svg");
+                    active:!root.busy;invoke=>{root.command("plan");}}
+            }
+            if root.message=="" && !root.busy: Rectangle {
+                x:0; y:361px;width:824px;height:120px;
+                Label {x:0;y:0;height:24px;text:root.screen?"试试这些问题":root.mode==1?"常用指令":"快速上手";font-size:15px;font-weight:700;}
+                for quick[i] in [
+                    {title:"向下滚动",desc:"浏览下一段内容",example:"找出当前页面的搜索按钮",glyph:@image-url("icons/down.svg"),color:#6148e7,bg:#efeaff},
+                    {title:"鼠标向右移动",desc:"向右移动 80 像素",example:"总结屏幕上的主要内容",glyph:@image-url("icons/pointer.svg"),color:#107e85,bg:#ddf5f3},
+                    {title:"页内查找",desc:"用关键词定位文字",example:"解释当前界面的提示信息",glyph:@image-url("icons/search.svg"),color:#c46b31,bg:#fff0dc}
+                ]: Card {
+                    x:i*279px;y:36px; width:266px;height:81px;
+                    border-color: go.has-hover ? #a99dfb : #e3e4ed;
+                    Rectangle { x:16px; width:40px;height:40px; border-radius:12px;background:quick.bg;
+                        Image {source:root.mode==0?[@image-url("icons/mic.svg"),@image-url("icons/key.svg"),@image-url("icons/tune.svg")][i]:quick.glyph;colorize:quick.color;height:20px;width:20px;} }
+                    Label {x:68px;y:16px;height:23px;text:root.screen ? ["定位控件","概括页面","解释提示"][i] : root.mode==0?["听写到光标","语音指令","识别设置"][i]:quick.title;font-weight:650;}
+                    Hint {x:68px;y:42px;height:21px;font-size:12px;text:root.screen?quick.example:root.mode==0?["查看全局快捷键","用声音控制键鼠","切换本地与 API"][i]:quick.desc;}
+                    Image {x:232px;y:17px;width:16px;height:16px;source:@image-url("icons/corner.svg");colorize:#999caf;}
+                    go := Hit {clicked=>{if root.mode==0 {
+                            if i==0 {root.command("guide");}
+                            else if i==1 {root.mode=1;root.command("reset");}
+                            else {root.command("settings");}
+                        } else {root.command("reset");root.prompt=root.screen?quick.example:(i==2?"页内查找 ":quick.title);editor.focus();}}}
+                }
+            }
+            if root.message!="" || root.busy: Card {
+                y:364px; height:114px;width:100%;
+                Label {x:18px;y:13px; height:24px;width:560px;font-size:14px;font-weight:650;color:#5643c7; text:root.message;overflow:elide;}
+                ScrollView {x:18px;y:41px;width:root.target.width>0?350px:538px;height:63px;
+                    Label {x:0;y:0;width:root.target.width>0?326px:512px;wrap:char-wrap;text:root.details;}
+                }
+                if root.target.width>0: Rectangle {
+                    x:387px;width:168px;height:86px;border-width:1px;border-color:#c1bbea;border-radius:8px;clip:true;
+                    Image {width:166px;height:84px;source:root.target;}
+                    Rectangle{width:24px;height:24px;border-radius:12px;border-width:3px;border-color:#ff355b;
+                        Rectangle{width:5px;height:5px;background:#ff355b;border-radius:3px;}}
+                }
+                Button {x:root.pending||root.can-continue?580px:712px;width:94px;title:root.busy?"停止":root.pending?"取消":"清除";invoke=>{root.command("cancel");}}
+                if root.pending||root.can-continue: Button {x:685px;width:122px;primary:true;title:root.pending?"确认执行":"再看屏幕";invoke=>{root.command(root.pending?"run":"continue");}}
+            }
+        }
+        if root.page==1: Rectangle {
+            x:32px;y:94px;width:824px;height:470px;
+            Label{x:0;y:0;height:36px;text:"我的插件";font-size:24px;font-weight:750;}
+            Hint{x:0;y:42px;height:24px;text:"支持 .rhai 脚本，导入后请检查权限再启用。";}
+            Button{x:371px;y:9px;width:100px;title:"导入插件";active:!root.requesting;invoke=>{root.command("import");}}
+            Button{x:482px;y:9px;width:82px;title:"刷新";invoke=>{root.command("reload");}}
+            Button{x:574px;y:9px;width:122px;title:"打开目录";glyph:@image-url("icons/folder.svg");invoke=>{root.command("folder");}}
+            Button{x:706px;y:9px;width:118px;title:"新建插件";glyph:@image-url("icons/plus.svg");primary:true;invoke=>{root.command("new");}}
+            ScrollView {
+                x:0; y:90px;width:100%;height:366px;
+                VerticalLayout {spacing:12px;
+                    for addon[i] in root.addons: Card {
+                        height:92px;
+                        Rectangle{x:20px;width:46px;height:46px;border-radius:13px;background:#edebff;
+                            Image{source:@image-url("icons/code.svg");width:22px;height:22px;colorize:#624ae0;}}
+                        Label{x:82px;y:21px;height:24px;width:476px;text:addon.name; font-size:16px;font-weight:650;overflow:elide;}
+                        Hint{x:82px;y:47px;height:23px;width:505px;text:addon.details;overflow:elide;}
+                        Button{x:594px;width:106px;title:"试一试";active:addon.enabled;invoke=>{root.command("reset");root.mode=1;root.page=0;root.prompt=addon.example;}}
+                        Rectangle {x:740px;width:46px;height:26px;border-radius:15px;background:addon.enabled?#6750ea:#cacdd8;
+                            Rectangle{x:addon.enabled?23px:3px;width:20px;height:20px;border-radius:11px;background:white;}
+                            Hit{clicked=>{root.toggle(i);}}
+                        }
+                    }
+                }
+            }
+        }
+        if root.page==2: Rectangle {
+            x:32px;y:94px;width:824px;height:480px;
+            Label{x:0;y:0;height:36px;text:"偏好设置";font-size:24px;font-weight:750;}
+            Card {y:51px;width:100%;height:213px;
+                Label{x:22px;y:15px;height:32px;text:"语音识别";font-weight:700;font-size:16px;}
+                Rectangle {x:606px;y:14px;width:196px;height:35px;background:#f1f2f9;border-radius:10px;
+                    for option[i] in ["本地模型","语音 API"]: Rectangle {
+                        x:3px+i*96px;width:94px;height:29px;border-radius:8px;background:root.api==(i==1)?white:transparent;
+                        Label{text:option;font-size:13px;font-weight:600;color:root.api==(i==1)?#5441cb:#73758c;}
+                        Hit{clicked=>{root.api=i==1;}}
+                    }
+                }
+                if root.api: Rectangle {x:22px;y:59px;width:780px;height:143px;
+                    Label{x:0;y:0;height:38px;text:"接口地址";}
+                    Field{x:94px;y:0;width:686px;height:38px;value<=>root.speech-base;hint:"https://api.openai.com/v1";}
+                    Label{x:0;y:48px;height:38px;text:"语音模型";}
+                    Field{x:94px;y:48px;width:267px;height:38px;value<=>root.speech-model;hint:"gpt-transcribe";}
+                    Label{x:383px;y:48px;height:38px;text:"密钥";}
+                    Field{x:433px;y:48px;width:347px;height:38px;secret:true;value<=>root.speech-key;hint:root.has-key?"已配置，留空沿用同一地址的密钥":"仅本次运行有效";}
+                    Hint{x:0;y:100px;height:28px;text:"每段录音结束后上传 WAV。密钥不写入设置文件，长期使用可设置 ECHOTIDE_SPEECH_KEY。";}
+                }
+                if !root.api: Rectangle {x:22px;y:58px;width:780px;height:131px;
+                    Rectangle{x:0;y:5px;width:55px;height:55px;border-radius:16px;background:#e9ebff;
+                        Image{width:27px;height:27px;source:@image-url("icons/wave.svg");colorize:#5147d2;}}
+                    Label{x:73px;y:9px;height:24px;text:"Zipformer  ·  中文普通话";font-weight:650;}
+                    Hint{x:73px;y:34px;height:24px;text:root.local-ready?"模型已就绪，录音只在本机处理":"缺少本地组件，可切换到语音 API";}
+                    Button{x:651px;y:13px;width:129px;title:"组件目录";glyph:@image-url("icons/folder.svg");invoke=>{root.command("models");}}
+                    Rectangle{x:0;y:80px;width:780px;height:1px;background:#edeef3;}
+                    Hint{x:0;y:99px;height:26px;text:"停顿约 0.9 秒后自动结束，每次最长录音 20 秒。再次按下对应快捷键可提前结束。";}
+                }
+            }
+            Card{y:277px;width:100%;height:124px;
+                Label{x:22px;y:13px;height:27px;text:"屏幕助手";font-weight:650;font-size:16px;}
+                Hint{x:116px;y:14px;height:25px;text:root.read-only?"仅在确认后发送系统截图，用于屏幕答疑。":"仅在确认后发送主屏截图、任务和操作记录。";}
+                Label{x:22px;y:53px;height:40px;text:"接口地址";}
+                Field{x:116px;y:53px;width:382px;height:40px;value<=>root.base;hint:"http://127.0.0.1:11434/v1";}
+                Label{x:514px;y:53px;height:40px;text:"模型";}
+                Field{x:560px;y:53px;width:242px;height:40px;value<=>root.model;hint:"视觉模型名称";}
+            }
+            if root.read-only: Rectangle {x:143px;y:425px;width:531px;height:40px;
+                Hint{x:0;text:"Wayland";}
+                Button{x:73px;width:131px;title:root.bound?"停用快捷键":"授权快捷键";active:!root.requesting;invoke=>{root.command("keys");}}
+                Button{x:215px;width:131px;title:root.input-enabled?"断开键鼠":"授权键鼠";active:!root.requesting;invoke=>{root.command("devices");}}
+            }
+            Button{x:0;y:425px;width:114px;title:"退出听澜";invoke=>{root.command("quit");}}
+            Button{x:698px;y:425px;width:126px;title:"保存设置";glyph:@image-url("icons/check.svg");primary:true;invoke=>{root.command("save");}}
+        }
+        if root.page==3: Card {
+            x:32px;y:94px;width:824px;height:456px;
+            Image{y:40px;width:80px;height:80px;source:@image-url("mark.svg");}
+            Label{y:134px;height:40px;font-weight:750;font-size:27px;text:"听澜  Echotide";}
+            Hint{y:180px;height:20px;text:"版本 0.2.0     /     系统听写与语音控制";}
+            Label{y:228px;height:26px;text:"听见潮声，落笔成文。";}
+            Hint{y:258px;height:24px;text:"请在确认前检查目标窗口、操作内容和截图发送地址。";}
+            Rectangle {x:180px; y:305px; height:1px; width:464px;background:#e6e7f0;}
+            AboutSlint {y:322px;width:240px;height:115px;}
+        }
+        Rectangle {x:32px; y:580px; height:1px; width:824px;background:#e6e7f0;}
+        Rectangle{x:34px;y:598px;width:7px;height:7px;border-radius:4px;background:root.ready?#21b18e:#eda73b;}
+        Hint{x:49px;y:585px;height:32px;width:548px;text:root.note!=""?root.note:root.status;overflow:elide;font-size:12px;}
+        Hint{x:615px;y:585px;height:32px;width:239px;horizontal-alignment:right;font-size:12px;
+            text:root.screen && root.page==0 ? (root.read-only?"屏幕答疑  ·  手动操作":"截图需确认  ·  逐步执行") : root.remote?"语音 API  ·  按句上传":"语音离线处理";}
+    }
+}
